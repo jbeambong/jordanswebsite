@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Prompteur</title>
-<meta name="claude:search" content="Application de téléprompteur pour s'enregistrer en vidéo sur ordinateur ou téléphone. On colle son texte, on règle la vitesse, la taille et le miroir, puis le texte défile en grand sur fond noir avec une ligne de lecture. Mode caméra avec aperçu et enregistrement quand le navigateur l'autorise.">
+<meta name="claude:search" content="Application de téléprompteur en français et en anglais pour s'enregistrer en vidéo sur ordinateur ou téléphone. On colle son texte, on règle la vitesse, la taille et le miroir, puis le texte défile en grand sur fond noir avec une ligne de lecture. Mode caméra avec aperçu et enregistrement quand le navigateur l'autorise.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +20,7 @@ button.on{background:var(--go);border-color:var(--go);color:#111}
 h1{font:700 clamp(32px,6vw,52px)/1.05 "Space Grotesk",sans-serif;margin:0}
 #edit{max-width:1240px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
 header{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.lang{display:flex;gap:6px}.lang button{min-width:56px;font-weight:700}
 header p{margin:6px 0 0;color:var(--mute)}
 .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -27,6 +28,7 @@ textarea{width:100%;min-height:52vh;resize:vertical;background:var(--panel);bord
 .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px;margin-top:8px;gap:10px;flex-wrap:wrap}
 .set{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px;align-content:start}
 .set label{display:grid;gap:6px;font-size:15px}
+.set label em{font-style:normal}
 .set label span{display:flex;justify-content:space-between;color:var(--mute)}
 .set label b{color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
@@ -72,52 +74,53 @@ kbd{background:var(--line);border-radius:4px;padding:0 5px;font-size:13px}
 <body>
 <main id="edit">
   <header>
-    <div><h1>Prompteur</h1><p>Colle ton texte, règle, et lance. Ça marche sur ordinateur comme sur téléphone.</p></div>
+    <div><h1>Prompteur</h1><p data-i="tag"></p></div>
+    <div class="lang" role="group" aria-label="Langue / Language"><button id="lfr" lang="fr">FR</button><button id="len" lang="en">EN</button></div>
   </header>
   <div class="grid">
     <section>
-      <textarea id="script" aria-label="Ton texte" spellcheck="true"></textarea>
+      <textarea id="script" data-ia="txtLabel" spellcheck="true"></textarea>
       <div class="meta"><span id="words"></span><span id="dur"></span></div>
     </section>
     <aside class="set">
       <div class="go">
-        <button class="main" id="start">Lancer le prompteur</button>
-        <button id="startcam">Lancer avec la caméra</button>
+        <button class="main" id="start" data-i="start"></button>
+        <button id="startcam" data-i="startcam"></button>
       </div>
-      <label><span>Vitesse <b id="vSpeed"></b></span><input type="range" id="speed" min="1" max="20" step="1"></label>
-      <label><span>Taille du texte <b id="vSize"></b></span><input type="range" id="size" min="24" max="140" step="2"></label>
-      <label><span>Largeur du texte <b id="vWidth"></b></span><input type="range" id="width" min="40" max="100" step="5"></label>
-      <label><span>Position de la ligne de lecture <b id="vGuide"></b></span><input type="range" id="guidePos" min="10" max="60" step="5"></label>
-      <label><span>Compte à rebours</span>
-        <select id="countdown"><option value="0">Aucun</option><option value="3">3 secondes</option><option value="5">5 secondes</option><option value="10">10 secondes</option></select></label>
-      <label><span>Alignement</span>
-        <select id="align"><option value="left">À gauche</option><option value="center">Centré</option></select></label>
+      <label><span><em data-i="lSpeed"></em><b id="vSpeed"></b></span><input type="range" id="speed" min="1" max="20" step="1"></label>
+      <label><span><em data-i="lSize"></em><b id="vSize"></b></span><input type="range" id="size" min="24" max="140" step="2"></label>
+      <label><span><em data-i="lWidth"></em><b id="vWidth"></b></span><input type="range" id="width" min="40" max="100" step="5"></label>
+      <label><span><em data-i="lGuide"></em><b id="vGuide"></b></span><input type="range" id="guidePos" min="10" max="60" step="5"></label>
+      <label><span data-i="lCount"></span>
+        <select id="countdown"><option value="0" data-i="none"></option><option value="3" data-i="s3"></option><option value="5" data-i="s5"></option><option value="10" data-i="s10"></option></select></label>
+      <label><span data-i="lAlign"></span>
+        <select id="align"><option value="left" data-i="left"></option><option value="center" data-i="center"></option></select></label>
       <div class="row">
-        <button id="mirH" aria-pressed="false">Miroir ↔</button>
-        <button id="mirV" aria-pressed="false">Miroir ↕</button>
+        <button id="mirH" aria-pressed="false" data-i="mirH"></button>
+        <button id="mirV" aria-pressed="false" data-i="mirV"></button>
       </div>
-      <p class="hint">Pendant la lecture : <kbd>Espace</kbd> pause, <kbd>↑</kbd> <kbd>↓</kbd> vitesse, <kbd>←</kbd> <kbd>→</kbd> reculer ou avancer, <kbd>Échap</kbd> quitter. Sur téléphone : touche l'écran pour mettre en pause, glisse pour te déplacer dans le texte.</p>
-      <p class="hint">Le miroir sert si tu utilises une vitre de téléprompteur devant la caméra.</p>
+      <p class="hint" data-h="help"></p>
+      <p class="hint" data-i="mirHint"></p>
       <div id="takes"></div>
     </aside>
   </div>
 </main>
 
-<section id="play" aria-label="Lecture">
+<section id="play">
   <video id="cam" playsinline muted autoplay></video>
   <div id="view"><div id="flip"><div id="txt"></div></div><div id="guide"></div></div>
   <div id="prog"></div>
   <div id="recdot"><i></i><span id="rectime">0:00</span></div>
   <div id="count"></div>
   <div id="bar">
-    <button id="back" aria-label="Retour à l'éditeur">✕</button>
-    <button id="restart" aria-label="Revenir au début">⏮</button>
-    <button id="slower" aria-label="Moins vite">−</button>
+    <button id="back" data-ia="aBack">✕</button>
+    <button id="restart" data-ia="aRestart">⏮</button>
+    <button id="slower" data-ia="aSlower">−</button>
     <span id="spd"></span>
-    <button id="faster" aria-label="Plus vite">+</button>
-    <button class="main" id="pp">Pause</button>
-    <button id="recbtn" hidden>● Enregistrer</button>
-    <button id="fs" aria-label="Plein écran">⛶</button>
+    <button id="faster" data-ia="aFaster">+</button>
+    <button class="main" id="pp"></button>
+    <button id="recbtn" hidden></button>
+    <button id="fs" data-ia="aFs">⛶</button>
   </div>
 </section>
 <div id="msg" role="status"></div>
@@ -125,7 +128,14 @@ kbd{background:var(--line);border-radius:4px;padding:0 5px;font-size:13px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const SAMPLE=`Salut à tous, et bienvenue dans cette nouvelle vidéo.
+const T={
+fr:{tag:"Colle ton texte, règle, et lance. Ça marche sur ordinateur comme sur téléphone.",txtLabel:"Ton texte",start:"Lancer le prompteur",startcam:"Lancer avec la caméra",lSpeed:"Vitesse ",lSize:"Taille du texte ",lWidth:"Largeur du texte ",lGuide:"Position de la ligne de lecture ",lCount:"Compte à rebours",none:"Aucun",s3:"3 secondes",s5:"5 secondes",s10:"10 secondes",lAlign:"Alignement",left:"À gauche",center:"Centré",mirH:"Miroir ↔",mirV:"Miroir ↕",
+help:"Pendant la lecture : <kbd>Espace</kbd> pause, <kbd>↑</kbd> <kbd>↓</kbd> vitesse, <kbd>←</kbd> <kbd>→</kbd> reculer ou avancer, <kbd>Échap</kbd> quitter. Sur téléphone : touche l'écran pour mettre en pause, glisse pour te déplacer dans le texte.",
+mirHint:"Le miroir sert si tu utilises une vitre de téléprompteur devant la caméra.",aBack:"Retour à l'éditeur",aRestart:"Revenir au début",aSlower:"Moins vite",aFaster:"Plus vite",aFs:"Plein écran",
+pause:"Pause",play:"Lecture",speed:"Vitesse",rec:"● Enregistrer",stop:"■ Arrêter",words:" mots",oral:" à l'oral",
+noFs:"Le plein écran n'est pas disponible ici.",noCam:"La caméra n'est pas accessible dans cette page. Ouvre l'app dans Chrome, Edge ou Safari pour l'utiliser.",camBlocked:"La caméra est bloquée ici. Autorise la caméra et le micro dans ton navigateur, ou utilise le prompteur seul à côté de ton appli d'enregistrement.",
+noRec:"L'enregistrement n'est pas pris en charge par ce navigateur.",recFail:"Impossible de démarrer l'enregistrement.",take:"prise",dl:"Télécharger ",saved:n=>"Prise enregistrée : "+n+". Si le téléchargement ne démarre pas, utilise le lien dans les réglages.",locale:"fr-FR",
+sample:`Salut à tous, et bienvenue dans cette nouvelle vidéo.
 
 Aujourd'hui je vais vous parler d'un sujet qui me tient à cœur.
 
@@ -135,25 +145,59 @@ Laisse une ligne vide entre tes paragraphes pour respirer à l'oral.
 
 Règle la vitesse pour qu'elle colle à ton débit naturel, puis appuie sur Lancer.
 
-Merci de m'avoir regardé, et on se retrouve très vite.`;
+Merci de m'avoir regardé, et on se retrouve très vite.`},
+en:{tag:"Paste your script, adjust, and go. Works on computer and phone.",txtLabel:"Your script",start:"Start prompter",startcam:"Start with camera",lSpeed:"Speed ",lSize:"Text size ",lWidth:"Text width ",lGuide:"Reading line position ",lCount:"Countdown",none:"None",s3:"3 seconds",s5:"5 seconds",s10:"10 seconds",lAlign:"Alignment",left:"Left",center:"Centered",mirH:"Mirror ↔",mirV:"Mirror ↕",
+help:"While reading: <kbd>Space</kbd> pause, <kbd>↑</kbd> <kbd>↓</kbd> speed, <kbd>←</kbd> <kbd>→</kbd> back or forward, <kbd>Esc</kbd> exit. On phone: tap the screen to pause, drag to move through the text.",
+mirHint:"Use mirror mode with a teleprompter glass in front of the camera.",aBack:"Back to editor",aRestart:"Back to start",aSlower:"Slower",aFaster:"Faster",aFs:"Full screen",
+pause:"Pause",play:"Play",speed:"Speed",rec:"● Record",stop:"■ Stop",words:" words",oral:" spoken",
+noFs:"Full screen isn't available here.",noCam:"The camera isn't available on this page. Open the app in Chrome, Edge or Safari to use it.",camBlocked:"The camera is blocked here. Allow camera and microphone in your browser, or use the prompter alone next to your recording app.",
+noRec:"Recording isn't supported by this browser.",recFail:"Couldn't start recording.",take:"take",dl:"Download ",saved:n=>"Take saved: "+n+". If the download doesn't start, use the link in the settings.",locale:"en-GB",
+sample:`Hi everyone, and welcome to this new video.
+
+Today I want to talk about something I really care about.
+
+This text is an example: replace it with your own script. It's saved automatically in this browser.
+
+Leave an empty line between paragraphs so you can breathe when you speak.
+
+Set the speed to match your natural pace, then press Start.
+
+Thanks for watching, see you very soon.`}};
+let L=(()=>{try{const v=localStorage.getItem('prompteur.lang');if(v)return v}catch(e){}return (navigator.language||'fr').toLowerCase().startsWith('fr')?'fr':'en'})();
+const t=k=>T[L][k];
+function applyLang(){
+  document.documentElement.lang=L;
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-h]').forEach(e=>e.innerHTML=t(e.dataset.h));
+  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
+  for(const [id,l] of [['lfr','fr'],['len','en']]){$(id).classList.toggle('on',L===l);$(id).setAttribute('aria-pressed',L===l)}
+  $('pp').textContent=running?t('pause'):t('play');
+  $('recbtn').textContent=rec?t('stop'):t('rec');
+}
+function setLang(l){
+  const wasSample=ta.value.trim()===T[L].sample.trim();
+  L=l;store.set('prompteur.lang',l);
+  if(wasSample){ta.value=T[L].sample;store.set('prompteur.txt',ta.value)}
+  applyLang();syncUI();stats();
+}
 const D={speed:6,size:64,width:85,guidePos:30,countdown:"3",align:"left",mirH:false,mirV:false};
 let S={...D};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 try{Object.assign(S,JSON.parse(store.get('prompteur.set')||'{}'))}catch(e){}
-const ta=$('script');ta.value=store.get('prompteur.txt')??SAMPLE;
+const ta=$('script');ta.value=store.get('prompteur.txt')??T[L].sample;
 
 const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function stats(){
   const w=(ta.value.trim().match(/\S+/g)||[]).length;
-  $('words').textContent=w+' mots';
-  $('dur').textContent='≈ '+fmt(w/150*60)+' à l\'oral';
+  $('words').textContent=w+t('words');
+  $('dur').textContent='≈ '+fmt(w/150*60)+t('oral');
 }
 function save(){store.set('prompteur.set',JSON.stringify(S))}
 function syncUI(){
   for(const k of ['speed','size','width','guidePos','countdown','align'])$(k).value=S[k];
   $('vSpeed').textContent=S.speed;$('vSize').textContent=S.size+' px';$('vWidth').textContent=S.width+' %';$('vGuide').textContent=S.guidePos+' %';
   for(const k of ['mirH','mirV']){$(k).classList.toggle('on',S[k]);$(k).setAttribute('aria-pressed',S[k])}
-  $('spd').textContent='Vitesse '+S.speed;
+  $('spd').textContent=t('speed')+' '+S.speed;
 }
 for(const k of ['speed','size','width','guidePos'])$(k).addEventListener('input',e=>{S[k]=+e.target.value;save();syncUI();layout()});
 for(const k of ['countdown','align'])$(k).addEventListener('change',e=>{S[k]=e.target.value;save();syncUI();layout()});
@@ -190,7 +234,7 @@ function tick(t){
 }
 S.speedMul=1;
 function setRun(on){
-  running=on;$('pp').textContent=on?'Pause':'Lecture';
+  running=on;$('pp').textContent=on?t('pause'):t('play');
   cancelAnimationFrame(raf);
   if(on){last=performance.now();raf=requestAnimationFrame(tick);showBar(true)}else showBar(false);
 }
@@ -232,7 +276,7 @@ $('slower').addEventListener('click',()=>speed(-1));
 $('faster').addEventListener('click',()=>speed(1));
 $('fs').addEventListener('click',()=>{
   if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
-  else (play.requestFullscreen?play.requestFullscreen():Promise.reject()).catch(()=>toast('Le plein écran n\'est pas disponible ici.'));
+  else (play.requestFullscreen?play.requestFullscreen():Promise.reject()).catch(()=>toast(t('noFs')));
 });
 document.addEventListener('keydown',e=>{
   if(!play.classList.contains('show'))return;
@@ -256,11 +300,11 @@ window.addEventListener('resize',()=>play.classList.contains('show')&&layout());
 /* caméra et enregistrement */
 let stream=null,rec=null,chunks=[],recStart=0,recT=0;
 async function startCam(){
-  if(!navigator.mediaDevices?.getUserMedia){toast('La caméra n\'est pas accessible dans cette page. Ouvre le fichier prompteur.html dans Chrome, Edge ou Safari pour l\'utiliser.',7000);return}
+  if(!navigator.mediaDevices?.getUserMedia){toast(t('noCam'),7000);return}
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}},audio:true});
   }catch(e){
-    toast('La caméra est bloquée ici. Ouvre le fichier prompteur.html directement dans ton navigateur, ou utilise le prompteur seul à côté de ton appli d\'enregistrement.',8000);return;
+    toast(t('camBlocked'),8000);return;
   }
   const v=$('cam');v.srcObject=stream;v.style.transform='scaleX(-1)';
   open(true);
@@ -268,33 +312,35 @@ async function startCam(){
 function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;$('cam').srcObject=null}
 function pickType(){for(const t of ['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'])if(window.MediaRecorder?.isTypeSupported?.(t))return t;return ''}
 function startRec(){
-  if(!stream||!window.MediaRecorder){toast('L\'enregistrement n\'est pas pris en charge par ce navigateur.');return}
+  if(!stream||!window.MediaRecorder){toast(t('noRec'));return}
   const type=pickType();chunks=[];
-  try{rec=new MediaRecorder(stream,type?{mimeType:type}:{})}catch(e){toast('Impossible de démarrer l\'enregistrement.');return}
+  try{rec=new MediaRecorder(stream,type?{mimeType:type}:{})}catch(e){toast(t('recFail'));return}
   rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
   rec.onstop=()=>{
     const blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});
     const ext=(rec.mimeType||'').includes('mp4')?'mp4':'webm';
-    const name='prise-'+new Date().toLocaleString('fr-FR').replace(/[/: ]/g,'-')+'.'+ext;
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Télécharger '+name;
+    const name=t('take')+'-'+new Date().toLocaleString(t('locale')).replace(/[/: ]/g,'-')+'.'+ext;
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.textContent=t('dl')+name;
     $('takes').prepend(a);
     try{a.click()}catch(e){}
-    toast('Prise enregistrée : '+name+'. Si le téléchargement ne démarre pas, utilise le lien dans les réglages.',6000);
+    toast(t('saved')(name),6000);
     rec=null;
   };
   rec.start(1000);recStart=Date.now();
-  $('recbtn').textContent='■ Arrêter';$('recbtn').classList.add('rec');$('recdot').classList.add('show');
+  $('recbtn').textContent=t('stop');$('recbtn').classList.add('rec');$('recdot').classList.add('show');
   recT=setInterval(()=>$('rectime').textContent=fmt((Date.now()-recStart)/1000),500);
   y=0;render();setRun(false);countdown(+S.countdown,()=>setRun(true));
 }
 function stopRec(){
   if(rec&&rec.state!=='inactive')rec.stop();
   clearInterval(recT);$('recdot').classList.remove('show');
-  $('recbtn').textContent='● Enregistrer';$('recbtn').classList.remove('rec');
+  $('recbtn').textContent=t('rec');$('recbtn').classList.remove('rec');
 }
 $('recbtn').addEventListener('click',()=>{if(rec)stopRec(),setRun(false);else startRec()});
 
-syncUI();stats();
+$('lfr').addEventListener('click',()=>setLang('fr'));
+$('len').addEventListener('click',()=>setLang('en'));
+applyLang();syncUI();stats();
 }
 </script>
 </body>
